@@ -10,19 +10,31 @@
 }
 
 @layer base {
-  body {
-    @apply font-sans text-slate-900 bg-white overflow-x-hidden;
+  * {
     scrollbar-width: none;
     -ms-overflow-style: none;
   }
   
-  body::-webkit-scrollbar {
+  *::-webkit-scrollbar {
     display: none;
+  }
+  
+  html, body {
+    @apply font-sans text-slate-900 bg-white overflow-x-hidden;
   }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-display font-semibold tracking-tight;
   }
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 .glass-card {
