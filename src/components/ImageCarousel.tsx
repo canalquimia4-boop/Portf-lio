@@ -19,6 +19,20 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
+  // Keyboard navigation
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!selectedImage) return;
+      
+      if (e.key === 'ArrowRight') nextImage();
+      if (e.key === 'ArrowLeft') prevImage();
+      if (e.key === 'Escape') setSelectedImage(null);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedImage, images.length]);
+
   if (!images || images.length === 0) return null;
 
   return (
@@ -121,7 +135,28 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
               <X size={40} />
             </motion.button>
 
+            {/* Lightbox Navigation */}
+            {images.length > 1 && (
+              <>
+                <button
+                  onClick={(e) => { e.stopPropagation(); prevImage(); }}
+                  className="absolute left-4 md:left-10 top-1/2 -translate-y-1/2 p-4 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/30 transition-all z-[110]"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={32} />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); nextImage(); }}
+                  className="absolute right-4 md:right-10 top-1/2 -translate-y-1/2 p-4 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/30 transition-all z-[110]"
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={32} />
+                </button>
+              </>
+            )}
+
             <motion.div
+              key={currentIndex}
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
@@ -129,7 +164,7 @@ export default function ImageCarousel({ images, title }: ImageCarouselProps) {
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={selectedImage}
+                src={images[currentIndex]}
                 alt="Enlarged view"
                 className="max-w-full max-h-[90vh] rounded-2xl shadow-2xl object-contain"
                 referrerPolicy="no-referrer"
